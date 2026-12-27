@@ -29,12 +29,14 @@ public class ConfigScreen extends Screen {
         int centerY = this.height / 2;
 
         Button toggleModEnabledWidget = Button.builder(Component.translatable(TetrisMC.MOD_ID + ":config.mod").append(" ").append(Component.translatable(TetrisMC.MOD_ID + ":config." + (TetrisMC.CONFIG.mod_enabled ? "enabled" : "disabled"))).withColor(TetrisMC.CONFIG.mod_enabled ? CommonColors.GREEN : CommonColors.RED), this::toggleModEnabled)
-                .bounds(centerX - buttonWidth / 2, centerY - 45, buttonWidth, buttonHeight).build();
+                .bounds(centerX - buttonWidth / 2, centerY - 60, buttonWidth, buttonHeight).build();
         Button hardDropSettingsWidget = Button.builder(Component.translatable(TetrisMC.MOD_ID + ":tetris.hard_drop").append(": ").append(Component.translatable(TetrisMC.CONFIG.tetris_hard_drop == 0 ? TetrisMC.MOD_ID + ":config.disabled" : TetrisMC.MOD_ID + ":tetris.hard_drop." + (TetrisMC.CONFIG.tetris_hard_drop == 1 ? "previewless" : (TetrisMC.CONFIG.tetris_hard_drop == 2 ? "outline" : "hologram")))).withColor((TetrisMC.CONFIG.tetris_hard_drop != 0) ? enableColour : disableColour), button -> {TetrisMC.CONFIG.tetris_hard_drop++; if (TetrisMC.CONFIG.tetris_hard_drop > 3) TetrisMC.CONFIG.tetris_hard_drop = 0; button.setMessage(Component.translatable(TetrisMC.MOD_ID + ":tetris.hard_drop").append(": ").append(Component.translatable(TetrisMC.CONFIG.tetris_hard_drop == 0 ? TetrisMC.MOD_ID + ":config.disabled" : TetrisMC.MOD_ID + ":tetris.hard_drop." + (TetrisMC.CONFIG.tetris_hard_drop == 1 ? "previewless" : (TetrisMC.CONFIG.tetris_hard_drop == 2 ? "outline" : "hologram")))).withColor((TetrisMC.CONFIG.tetris_hard_drop != 0) ? enableColour : disableColour)); TetrisConfig.saveConfig();})
-                .bounds(centerX - buttonWidth / 2, centerY - 20, buttonWidth, buttonHeight).build();
+                .bounds(centerX - buttonWidth / 2, centerY - 35, buttonWidth, buttonHeight).build();
         Button randomTextureEnabledWidget = Button.builder(Component.translatable(TetrisMC.MOD_ID + ":tetris.random_texture").append(" ").append(Component.translatable(TetrisMC.MOD_ID + ":config." + (TetrisMC.CONFIG.tetris_random_textures ? "enabled" : "disabled"))).withColor(TetrisMC.CONFIG.tetris_random_textures ? enableColour : disableColour), this::toggleRandomTextureEnabled)
-                .bounds(centerX - buttonWidth / 2, centerY, buttonWidth, buttonHeight).build();
-        AbstractSliderButton volumeSlider = new AbstractSliderButton(centerX - buttonWidth / 2, centerY + 20, buttonWidth, buttonHeight,
+                .bounds(centerX - buttonWidth / 2, centerY - 10, buttonWidth, buttonHeight).build();
+        Button faceTextureWidget = Button.builder(Component.translatable(TetrisMC.MOD_ID + ":tetris.face_texture").append(" ").append(Component.translatable(TetrisMC.MOD_ID + ":config." + (TetrisMC.CONFIG.tetris_face_texture ? "enabled" : "disabled"))).withColor(TetrisMC.CONFIG.tetris_face_texture ? enableColour : disableColour), this::toggleFaceTextureEnabled)
+                .bounds(centerX - buttonWidth / 2, centerY + 15, buttonWidth, buttonHeight).build();
+        AbstractSliderButton volumeSlider = new AbstractSliderButton(centerX - buttonWidth / 2, centerY + 45, buttonWidth, buttonHeight,
                 Component.translatable(TetrisMC.MOD_ID + ":config.volume"), TetrisMC.CONFIG.tetris_volume) {
             {
                 this.updateMessage();
@@ -52,11 +54,12 @@ public class ConfigScreen extends Screen {
         };
 
         Button doneButtonWidget = Button.builder(Component.translatable(TetrisMC.MOD_ID + ":config.done").withColor(CommonColors.WHITE), button -> closeScreen())
-                .bounds(centerX - buttonWidth / 2, centerY + 45, buttonWidth, buttonHeight).build();
+                .bounds(centerX - buttonWidth / 2, centerY + 70, buttonWidth, buttonHeight).build();
 
         this.addRenderableWidget(toggleModEnabledWidget);
         this.addRenderableWidget(hardDropSettingsWidget);
         this.addRenderableWidget(randomTextureEnabledWidget);
+        this.addRenderableWidget(faceTextureWidget);
         this.addRenderableWidget(volumeSlider);
         this.addRenderableWidget(doneButtonWidget);
 
@@ -72,6 +75,12 @@ public class ConfigScreen extends Screen {
     private void toggleRandomTextureEnabled(Button buttonWidget) {
         TetrisMC.CONFIG.tetris_random_textures = !TetrisMC.CONFIG.tetris_random_textures;
         buttonWidget.setMessage(Component.translatable(TetrisMC.MOD_ID + ":tetris.random_texture").append(" ").append(Component.translatable(TetrisMC.MOD_ID + ":config." + (TetrisMC.CONFIG.tetris_random_textures ? "enabled" : "disabled"))).withColor(TetrisMC.CONFIG.tetris_random_textures ? enableColour : disableColour));
+        TetrisConfig.saveConfig();
+    }
+
+    private void toggleFaceTextureEnabled(Button buttonWidget) {
+        TetrisMC.CONFIG.tetris_face_texture = !TetrisMC.CONFIG.tetris_face_texture;
+        buttonWidget.setMessage(Component.translatable(TetrisMC.MOD_ID + ":tetris.face_texture").append(" ").append(Component.translatable(TetrisMC.MOD_ID + ":config." + (TetrisMC.CONFIG.tetris_face_texture ? "enabled" : "disabled"))).withColor(TetrisMC.CONFIG.tetris_face_texture ? enableColour : disableColour));
         TetrisConfig.saveConfig();
     }
 

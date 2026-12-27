@@ -74,6 +74,7 @@ public class TetrisScreen extends Screen {
         this.parent = parent;
 
         TetrisMC.CONFIG = TetrisConfig.loadConfig();
+        TetrisBlockTexture.load();
 
         this.init();
     }

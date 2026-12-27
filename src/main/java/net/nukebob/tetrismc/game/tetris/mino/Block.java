@@ -29,30 +29,37 @@ public class Block {
     }
 
     public void draw(@NotNull GuiGraphicsExtractor context) {
-        Identifier drawTexture = resolveTexture();
-
+        int drawX = TetrisScreen.leftX + x;
+        int drawY = TetrisScreen.topY + y;
         int color = destroying == -1 ? 0xFFFFFFFF : packAlpha(1f - ((int) destroying * 0.1f));
-        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(drawTexture);
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, TetrisScreen.leftX + x, TetrisScreen.topY + y, Block.SIZE, Block.SIZE, color);
+        drawBlockTexture(context, drawX, drawY, color);
+
         if ((int) destroying != -1) {
-            context.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("textures/block/destroy_stage_" + (int) destroying + ".png"), TetrisScreen.leftX + x, TetrisScreen.topY + y, 0, 0, Block.SIZE, Block.SIZE, Block.SIZE, Block.SIZE);
+            context.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("textures/block/destroy_stage_" + (int) destroying + ".png"), drawX, drawY, 0, 0, Block.SIZE, Block.SIZE, Block.SIZE, Block.SIZE);
         }
 
         if (TetrisScreen.paused && TetrisScreen.active) {
             double mouseX = Minecraft.getInstance().mouseHandler.xpos() / Minecraft.getInstance().getWindow().getGuiScale();
             double mouseY = Minecraft.getInstance().mouseHandler.ypos() / Minecraft.getInstance().getWindow().getGuiScale();
 
-            if (mouseX >= TetrisScreen.leftX + x && mouseX < TetrisScreen.leftX + x + SIZE && mouseY >= TetrisScreen.topY + y && mouseY < TetrisScreen.topY + y + SIZE) {
+            if (mouseX >= drawX && mouseX < drawX + SIZE && mouseY >= drawY && mouseY < drawY + SIZE) {
                 context.setTooltipForNextFrame(Minecraft.getInstance().font, name, (int) mouseX, (int) mouseY);
             }
         }
     }
 
     public void draw(@NotNull GuiGraphicsExtractor context, int yOffset) {
-        Identifier drawTexture = resolveTexture();
+        drawBlockTexture(context, TetrisScreen.leftX + x, TetrisScreen.topY + y + yOffset, 0x4CFFFFFF);
+    }
 
-        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(drawTexture);
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, TetrisScreen.leftX + x, TetrisScreen.topY + y + yOffset, Block.SIZE, Block.SIZE, 0x4CFFFFFF);
+    private void drawBlockTexture(GuiGraphicsExtractor context, int x, int y, int color) {
+        if (TetrisMC.CONFIG.tetris_face_texture && TetrisBlockTexture.isLoaded()) {
+            context.blit(RenderPipelines.GUI_TEXTURED, TetrisBlockTexture.TEXTURE, x, y, 0, 0, SIZE, SIZE, SIZE, SIZE, color);
+            return;
+        }
+
+        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(resolveTexture());
+        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, SIZE, SIZE, color);
     }
 
     private static int packAlpha(float alpha) {
